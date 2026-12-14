@@ -1,0 +1,339 @@
+<title>한국어 모음 학습기</title>
+<meta name="claude:search" content="한국어 기본 모음 10개(ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ)를 소리와 예시 단어로 익히는 학습 페이지입니다. 모음 카드를 눌러 발음을 듣고, 소리를 듣고 모음을 고르는 퀴즈로 연습합니다. 태국어 설명이 함께 나옵니다. 한국어 발음 연습, 한글 모음 퀴즈라고도 부를 수 있습니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* Layout: 가로로 넓은 모음 타일 격자 위에 상세 패널, 아래로 퀴즈 탭. 칠판 같은 짙은 청록 바탕의 큰 글자가 중심. */
+:root {
+  --bg: #eef3f4;
+  --surface: #ffffff;
+  --fg: #12232b;
+  --muted: #5a6e77;
+  --line: #d3dfe2;
+  --accent: #0e6b7b;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8ecef;
+  --good: #1d7f4b;
+  --good-soft: #d9f0e3;
+  --bad: #b83a2b;
+  --bad-soft: #f8dcd7;
+  --font-display: "Do Hyeon", "Noto Sans KR", sans-serif;
+  --font-body: "Noto Sans KR", "Noto Sans Thai", system-ui, sans-serif;
+  --font-thai: "Noto Sans Thai", "Noto Sans KR", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1b21; --surface: #172830; --fg: #e5eef1; --muted: #93a8b0; --line: #284049;
+    --accent: #5cc3d3; --accent-ink: #08222a; --accent-soft: #1b3a44;
+    --good: #5cc98d; --good-soft: #17382a; --bad: #f0877a; --bad-soft: #432420;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1b21; --surface: #172830; --fg: #e5eef1; --muted: #93a8b0; --line: #284049;
+  --accent: #5cc3d3; --accent-ink: #08222a; --accent-soft: #1b3a44;
+  --good: #5cc98d; --good-soft: #17382a; --bad: #f0877a; --bad-soft: #432420;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 1.25rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .75rem 1rem; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); font-family: var(--font-thai); margin: .2rem 0 0; font-size: .95rem; }
+.speed { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: .4rem .75rem; font-size: .9rem; min-height: 2.5rem; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.tabs { display: flex; gap: .5rem; }
+.tabs button { flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: .7rem; padding: .7rem .5rem; font-weight: 700; min-height: 3rem; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tabs small { display: block; font-weight: 400; font-family: var(--font-thai); font-size: .75rem; opacity: .85; }
+
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.tile { border: 1px solid var(--line); background: var(--surface); border-radius: .7rem; padding: .5rem 0 .4rem; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 4.6rem; }
+.tile .g { font-family: var(--font-display); font-size: 2rem; line-height: 1.15; }
+.tile .r { font-size: .75rem; color: var(--muted); }
+.tile[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tile[aria-pressed="true"] .r { color: var(--accent-ink); opacity: .85; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 1.25rem; }
+.big { background: var(--accent); color: var(--accent-ink); border-radius: .8rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem .5rem; min-height: 11rem; }
+.big .v { font-family: var(--font-display); font-size: 6.5rem; line-height: 1; }
+.big .s { font-size: 1.1rem; opacity: .9; }
+.info { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+.lab { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 4.5rem; }
+.th { font-family: var(--font-thai); }
+.word { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.1; }
+.btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.btn { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--fg); border-radius: .6rem; padding: .55rem .9rem; font-weight: 700; min-height: 2.75rem; }
+.btn.solid { background: var(--accent); color: var(--accent-ink); }
+.note { color: var(--muted); font-size: .85rem; margin: 0; }
+
+.quiz { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.qtop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: center; }
+.prog { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.listen { align-self: center; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 999px; width: 7rem; height: 7rem; font-size: 1rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; }
+.listen .ic { font-size: 2rem; line-height: 1; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.opt { border: 2px solid var(--line); background: var(--bg); border-radius: .8rem; padding: .6rem; font-family: var(--font-display); font-size: 3rem; line-height: 1.2; min-height: 5rem; }
+.opt small { display: block; font-family: var(--font-body); font-size: .8rem; color: var(--muted); }
+.opt.good { border-color: var(--good); background: var(--good-soft); }
+.opt.bad { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.fb { min-height: 1.6rem; font-weight: 700; text-align: center; margin: 0; }
+.fb.good { color: var(--good); } .fb.bad { color: var(--bad); }
+.result { text-align: center; display: flex; flex-direction: column; gap: .75rem; align-items: center; padding: .5rem 0; }
+.result .score { font-family: var(--font-display); font-size: 3.5rem; line-height: 1; }
+.miss { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.miss span { font-family: var(--font-display); font-size: 1.6rem; background: var(--bad-soft); border-radius: .5rem; padding: 0 .6rem; }
+.warn { background: var(--bad-soft); border-radius: .6rem; padding: .6rem .8rem; font-size: .9rem; }
+
+@media (max-width: 30rem) {
+  .panel { grid-template-columns: 1fr; }
+  .big { min-height: 9rem; } .big .v { font-size: 5.5rem; }
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+  .tile .g { font-size: 1.7rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>한국어 모음 학습기</h1>
+      <p class="sub">เรียนสระภาษาเกาหลี 10 ตัว</p>
+    </div>
+    <div class="speed">
+      <span>음성 속도 <span class="th">/ ความเร็วเสียง</span></span>
+      <div class="seg" role="group" aria-label="음성 속도">
+        <button type="button" data-rate="0.7" aria-pressed="false">0.7×</button>
+        <button type="button" data-rate="0.85" aria-pressed="true">0.85×</button>
+        <button type="button" data-rate="1" aria-pressed="false">1.0×</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="warn" class="warn" hidden>이 기기에서는 음성 읽기를 쓸 수 없어요. 다른 브라우저(크롬, 사파리)로 열어 보세요.</div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-card" aria-selected="true">모음 카드<small>การ์ดสระ</small></button>
+    <button type="button" role="tab" id="tab-quiz" aria-selected="false">듣고 고르기<small>ฟังแล้วเลือก</small></button>
+  </div>
+
+  <section id="view-card" class="wrap" style="gap:1rem">
+    <div class="grid" id="grid"></div>
+    <div class="panel" aria-live="polite">
+      <div class="big"><div class="v" id="cv">ㅏ</div><div class="s" id="cs">아 · a</div></div>
+      <div class="info">
+        <div class="row"><span class="lab">태국어</span><span class="th" id="cth" style="font-size:1.6rem"></span><span class="note th" id="cthn"></span></div>
+        <div class="row"><span class="lab">입 모양</span><span id="ctip"></span></div>
+        <div class="row"><span class="lab"></span><span class="th note" id="ctipth"></span></div>
+        <div class="row"><span class="lab">단어</span><span class="word" id="cw"></span><span class="th" id="cwm"></span></div>
+        <div class="btns">
+          <button type="button" class="btn solid" id="p-syl">▶ 소리 듣기</button>
+          <button type="button" class="btn" id="p-word">▶ 단어 듣기</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">태국어 발음은 가장 가까운 소리예요. 완전히 같지는 않으니 꼭 소리를 들으면서 따라 해 보세요.<br><span class="th">เสียงภาษาไทยเป็นเพียงเสียงที่ใกล้เคียง ควรฟังและพูดตามเสมอ</span></p>
+  </section>
+
+  <section id="view-quiz" class="quiz" hidden>
+    <div class="qtop">
+      <div class="seg" role="group" aria-label="문제 범위">
+        <button type="button" data-mode="all" aria-pressed="true">전체 10개</button>
+        <button type="button" data-mode="pair" aria-pressed="false">헷갈리는 쌍</button>
+      </div>
+      <span class="prog" id="prog"></span>
+    </div>
+    <div id="qbody"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var V = [
+    { v: 'ㅏ', syl: '아', rom: 'a', th: 'อา', thn: '', tip: '입을 크게 벌려요.', tipTh: 'อ้าปากกว้าง', w: '아이', wm: 'เด็ก' },
+    { v: 'ㅑ', syl: '야', rom: 'ya', th: 'ยา', thn: '', tip: '‘이’에서 ‘아’로 빠르게 이어요.', tipTh: 'เริ่มจากเสียง ย แล้วต่อด้วย อา', w: '야구', wm: 'เบสบอล' },
+    { v: 'ㅓ', syl: '어', rom: 'eo', th: 'ออ', thn: '(비슷한 소리)', tip: '입을 반쯤 벌리고 입술은 둥글게 하지 않아요.', tipTh: 'อ้าปากครึ่งหนึ่ง ริมฝีปากไม่ห่อ', w: '어머니', wm: 'แม่' },
+    { v: 'ㅕ', syl: '여', rom: 'yeo', th: 'ยอ', thn: '(비슷한 소리)', tip: '‘이’에서 ‘어’로 빠르게 이어요.', tipTh: 'เริ่มจากเสียง ย แล้วต่อด้วย ออ', w: '여자', wm: 'ผู้หญิง' },
+    { v: 'ㅗ', syl: '오', rom: 'o', th: 'โอ', thn: '', tip: '입술을 둥글게 모아요.', tipTh: 'ห่อริมฝีปากเป็นวงกลม', w: '오리', wm: 'เป็ด' },
+    { v: 'ㅛ', syl: '요', rom: 'yo', th: 'โย', thn: '', tip: '‘이’에서 ‘오’로 빠르게 이어요.', tipTh: 'เริ่มจากเสียง ย แล้วต่อด้วย โอ', w: '요리', wm: 'การทำอาหาร' },
+    { v: 'ㅜ', syl: '우', rom: 'u', th: 'อู', thn: '', tip: '입술을 작게 모아 앞으로 내밀어요.', tipTh: 'ห่อปากให้เล็กและยื่นไปข้างหน้า', w: '우유', wm: 'นม' },
+    { v: 'ㅠ', syl: '유', rom: 'yu', th: 'ยู', thn: '', tip: '‘이’에서 ‘우’로 빠르게 이어요.', tipTh: 'เริ่มจากเสียง ย แล้วต่อด้วย อู', w: '유리', wm: 'แก้ว' },
+    { v: 'ㅡ', syl: '으', rom: 'eu', th: 'อือ', thn: '', tip: '입술을 옆으로 펴고 입을 조금만 벌려요.', tipTh: 'ริมฝีปากแบนกว้างไปด้านข้าง อ้าปากนิดเดียว', w: '은행', wm: 'ธนาคาร' },
+    { v: 'ㅣ', syl: '이', rom: 'i', th: 'อี', thn: '', tip: '입술을 옆으로 펴요.', tipTh: 'ริมฝีปากแบนกว้างไปด้านข้าง', w: '이마', wm: 'หน้าผาก' }
+  ];
+  var PAIRS = [['ㅓ','ㅗ'],['ㅜ','ㅡ'],['ㅓ','ㅡ'],['ㅗ','ㅜ'],['ㅕ','ㅛ'],['ㅕ','ㅠ'],['ㅛ','ㅠ'],['ㅏ','ㅓ']];
+  var byV = {}; V.forEach(function (x) { byV[x.v] = x; });
+  var $ = function (id) { return document.getElementById(id); };
+
+  var rate = 0.85, hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  if (!hasTTS) $('warn').hidden = false;
+  var voice = null;
+  function pickVoice() {
+    if (!hasTTS) return;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^ko/i.test(v.lang); });
+    voice = vs[0] || null;
+  }
+  if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(text) {
+    if (!hasTTS) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; u.rate = rate;
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* 녹음 파일(audio 폴더)이 있으면 먼저 재생하고, 없으면 기계 음성으로 단어를 읽어요. */
+  function playClip(name, fallbackText) {
+    var done = false;
+    function fb() { if (done) return; done = true; speak(fallbackText); }
+    try {
+      if (hasTTS) speechSynthesis.cancel();
+      var a = new Audio('audio/' + name + '.mp3');
+      a.playbackRate = rate;
+      a.addEventListener('error', fb);
+      var p = a.play();
+      if (p && p.catch) p.catch(fb);
+    } catch (e) { fb(); }
+  }
+  function playSyl(x) { playClip(x.rom, x.syl + ', ' + x.syl); }
+  function playWord(x) { playClip(x.rom + '-word', x.w); }
+
+  document.querySelectorAll('[data-rate]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      rate = parseFloat(b.dataset.rate);
+      document.querySelectorAll('[data-rate]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  /* ---- cards ---- */
+  var cur = V[0];
+  var grid = $('grid');
+  V.forEach(function (x) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tile'; b.dataset.v = x.v;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="g">' + x.v + '</span><span class="r">' + x.rom + '</span>';
+    b.addEventListener('click', function () { show(x, true); });
+    grid.appendChild(b);
+  });
+  function show(x, sound) {
+    cur = x;
+    grid.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.v === x.v ? 'true' : 'false'); });
+    $('cv').textContent = x.v;
+    $('cs').textContent = x.syl + ' · ' + x.rom;
+    $('cth').textContent = x.th;
+    $('cthn').textContent = x.thn;
+    $('ctip').textContent = x.tip;
+    $('ctipth').textContent = x.tipTh;
+    $('cw').textContent = x.w;
+    $('cwm').textContent = x.wm;
+    if (sound) playSyl(x);
+  }
+  $('p-syl').addEventListener('click', function () { playSyl(cur); });
+  $('p-word').addEventListener('click', function () { playWord(cur); });
+  show(V[0], false);
+
+  /* ---- tabs ---- */
+  function tab(which) {
+    var q = which === 'quiz';
+    $('tab-card').setAttribute('aria-selected', q ? 'false' : 'true');
+    $('tab-quiz').setAttribute('aria-selected', q ? 'true' : 'false');
+    $('view-card').hidden = q; $('view-quiz').hidden = !q;
+    if (q) startQuiz(); else if (hasTTS) speechSynthesis.cancel();
+  }
+  $('tab-card').addEventListener('click', function () { tab('card'); });
+  $('tab-quiz').addEventListener('click', function () { tab('quiz'); });
+
+  /* ---- quiz ---- */
+  var mode = 'all', N = 10, qs = [], qi = 0, score = 0, missed = [], answered = false;
+  document.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      startQuiz();
+    });
+  });
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function makeQuestions() {
+    var out = [];
+    for (var i = 0; i < N; i++) {
+      if (mode === 'pair') {
+        var p = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+        var ans = p[Math.floor(Math.random() * 2)];
+        out.push({ ans: ans, opts: shuffle(p.slice()) });
+      } else {
+        var ans2 = V[Math.floor(Math.random() * V.length)].v;
+        var others = shuffle(V.map(function (x) { return x.v; }).filter(function (v) { return v !== ans2; })).slice(0, 3);
+        out.push({ ans: ans2, opts: shuffle(others.concat([ans2])) });
+      }
+    }
+    return out;
+  }
+  function startQuiz() {
+    qs = makeQuestions(); qi = 0; score = 0; missed = []; renderQ();
+  }
+  function renderQ() {
+    var body = $('qbody'); answered = false;
+    if (qi >= qs.length) { return renderResult(); }
+    var q = qs[qi];
+    $('prog').textContent = (qi + 1) + ' / ' + qs.length + ' · 점수 ' + score;
+    var html = '<div style="display:flex;flex-direction:column;gap:1rem">' +
+      '<button type="button" class="listen" id="listen"><span class="ic">🔊</span><span>다시 듣기</span></button>' +
+      '<div class="opts">';
+    q.opts.forEach(function (v) {
+      html += '<button type="button" class="opt" data-v="' + v + '">' + v + '<small>' + byV[v].th + '</small></button>';
+    });
+    html += '</div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    body.innerHTML = html;
+    $('listen').addEventListener('click', function () { playSyl(byV[q.ans]); });
+    body.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () { answer(b, q); });
+    });
+    playSyl(byV[q.ans]);
+  }
+  function answer(btn, q) {
+    if (answered) return; answered = true;
+    var ok = btn.dataset.v === q.ans;
+    var fb = $('fb');
+    document.querySelectorAll('.opt').forEach(function (b) {
+      b.disabled = true;
+      if (b.dataset.v === q.ans) b.classList.add('good');
+    });
+    if (ok) { score++; fb.className = 'fb good'; fb.textContent = '정답이에요! ถูกต้อง'; }
+    else { btn.classList.add('bad'); missed.push(q.ans); fb.className = 'fb bad'; fb.textContent = '정답은 ' + q.ans + ' (' + byV[q.ans].syl + ') 이에요. คำตอบคือ ' + q.ans; }
+    $('prog').textContent = (qi + 1) + ' / ' + qs.length + ' · 점수 ' + score;
+    setTimeout(function () { qi++; renderQ(); }, ok ? 900 : 1900);
+  }
+  function renderResult() {
+    $('prog').textContent = '끝';
+    var uniq = missed.filter(function (v, i) { return missed.indexOf(v) === i; });
+    var html = '<div class="result"><div class="score">' + score + ' / ' + qs.length + '</div>' +
+      '<p style="margin:0">' + (score === qs.length ? '모두 맞혔어요! เก่งมาก' : '수고했어요! พยายามได้ดี') + '</p>';
+    if (uniq.length) {
+      html += '<p class="note" style="margin:0">다시 연습할 모음 · สระที่ควรฝึกอีก</p><div class="miss">' +
+        uniq.map(function (v) { return '<span>' + v + '</span>'; }).join('') + '</div>';
+    }
+    html += '<button type="button" class="btn solid" id="again">다시 하기 · เล่นอีกครั้ง</button></div>';
+    $('qbody').innerHTML = html;
+    $('again').addEventListener('click', startQuiz);
+  }
+})();
+</script>
