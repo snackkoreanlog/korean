@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}html,body{margin:0}body{-webkit-text-size-adjust:100%}</style>
+<title>아/어 주세요 문법 학습기</title>
+<meta name="claude:search" content="한국어 문법 '-아/어 주세요'(부탁하기)를 익히는 학습 페이지입니다. 뜻과 활용 규칙을 보고, 동사 14개의 활용형을 가렸다 확인하며 듣고, 식당·택시·교실 대화를 따라 읽고, 빈칸 퀴즈로 연습합니다. 태국어 설명이 함께 나옵니다. 한국어 부탁 표현 연습이라고도 부를 수 있습니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* Layout: 위쪽에 문법 공식 카드, 아래에 네 개의 탭(뜻과 규칙 / 동사 연습 / 상황 대화 / 퀴즈). 짙은 남색 공식 카드가 중심. */
+:root {
+  --bg: #f1f2f8;
+  --surface: #ffffff;
+  --fg: #181c33;
+  --muted: #5d6384;
+  --line: #d9dcec;
+  --accent: #3a4bb4;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0e4f8;
+  --mark: #c2410c;
+  --good: #1d7f4b;
+  --good-soft: #d9f0e3;
+  --bad: #b83a2b;
+  --bad-soft: #f8dcd7;
+  --font-display: "Do Hyeon", "Noto Sans KR", sans-serif;
+  --font-body: "Noto Sans KR", "Noto Sans Thai", system-ui, sans-serif;
+  --font-thai: "Noto Sans Thai", "Noto Sans KR", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12142a; --surface: #1b1e3b; --fg: #e8eafa; --muted: #9ba1c8; --line: #2d3260;
+    --accent: #8d9bf0; --accent-ink: #11143a; --accent-soft: #272c58; --mark: #f59e6b;
+    --good: #5cc98d; --good-soft: #17382a; --bad: #f0877a; --bad-soft: #432420;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12142a; --surface: #1b1e3b; --fg: #e8eafa; --muted: #9ba1c8; --line: #2d3260;
+  --accent: #8d9bf0; --accent-ink: #11143a; --accent-soft: #272c58; --mark: #f59e6b;
+  --good: #5cc98d; --good-soft: #17382a; --bad: #f0877a; --bad-soft: #432420;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-block: 1.25rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.th { font-family: var(--font-thai); }
+.muted { color: var(--muted); }
+.mk { color: var(--mark); font-weight: 700; }
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .75rem 1rem; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1.1; margin: 0; }
+.sub { color: var(--muted); font-family: var(--font-thai); margin: .2rem 0 0; font-size: .95rem; }
+.speed { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: .4rem .75rem; min-height: 2.5rem; font-size: .9rem; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.formula { background: var(--accent); color: var(--accent-ink); border-radius: 1rem; padding: 1.25rem; display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; }
+.formula .f { font-family: var(--font-display); font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.2; }
+.formula .t { font-family: var(--font-thai); opacity: .9; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.tabs button { border: 1px solid var(--line); background: var(--surface); border-radius: .7rem; padding: .55rem .25rem; font-weight: 700; font-size: .9rem; min-height: 3.2rem; line-height: 1.25; }
+.tabs small { display: block; font-weight: 400; font-family: var(--font-thai); font-size: .7rem; opacity: .85; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+@media (max-width: 36rem) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.drill { display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
+.drill .dtop { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.drill .dq { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.drill .dbase { font-family: var(--font-display); font-size: clamp(2.2rem, 9vw, 3.2rem); line-height: 1.1; }
+.drill .arrow { font-size: 1.6rem; color: var(--muted); }
+.drill .dans { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.drill input { font: inherit; font-size: 1.5rem; width: 9rem; max-width: 100%; padding: .4rem .6rem; border: 2px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--fg); font-family: var(--font-display); }
+.drill input:focus { outline: none; border-color: var(--accent); }
+.drill .suffix { font-family: var(--font-display); font-size: 1.5rem; }
+.drill .dbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.drill .dfb { min-height: 3.2rem; margin: 0; font-weight: 700; }
+.drill .dfb.good { color: var(--good); } .drill .dfb.bad { color: var(--bad); }
+.drill .dfb small { display: block; font-weight: 400; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+.card h2 { font-size: 1.05rem; margin: 0; }
+.card p { margin: 0; }
+.rules { display: flex; flex-direction: column; gap: .75rem; }
+.rule { border: 1px solid var(--line); border-radius: .8rem; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .3rem; background: var(--surface); }
+.rule .hd { font-weight: 700; }
+.rule .ex { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: 1.05rem; }
+.rule .ex span b { color: var(--mark); font-weight: 700; }
+.tag { display: inline-block; font-size: .72rem; letter-spacing: .06em; background: var(--accent-soft); border-radius: .4rem; padding: .05rem .5rem; margin-right: .4rem; color: var(--fg); }
+
+.btn { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: .6rem; padding: .45rem .8rem; font-weight: 700; min-height: 2.5rem; }
+.btn.solid { background: var(--accent); color: var(--accent-ink); }
+.icon { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; width: 2.5rem; height: 2.5rem; flex: none; font-size: 1rem; }
+
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+.list { display: flex; flex-direction: column; gap: .5rem; }
+.vrow { background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; padding: .7rem .9rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: center; }
+.vrow .base { font-size: 1.05rem; }
+.vrow .base small { color: var(--muted); font-family: var(--font-thai); margin-left: .4rem; font-size: .85rem; }
+.vrow .ans { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.3; }
+.vrow .why { color: var(--muted); font-size: .85rem; grid-column: 1 / -1; }
+.vrow .sent { grid-column: 1 / -1; display: flex; flex-direction: column; }
+.hide { color: transparent; background: var(--accent-soft); border-radius: .4rem; user-select: none; }
+.reveal { cursor: pointer; border: 0; text-align: left; padding: 0 .3rem; font-family: var(--font-display); font-size: 1.5rem; background: none; }
+
+.pager { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pager .btn:disabled { opacity: .4; cursor: default; }
+.pager .mid { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; }
+.pager .cnt { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+.dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--line); border: 0; padding: 0; }
+.dot.on { background: var(--accent); }
+#plist .vrow { padding: 1.2rem 1.1rem; row-gap: .6rem; }
+#plist .vrow .base { font-size: 2.1rem; font-family: var(--font-display); line-height: 1.2; }
+#plist .vrow .base small { font-size: 1rem; }
+#plist .vrow .reveal { font-size: 2.3rem; padding: .2rem .5rem; }
+#plist .vrow .sent { font-size: 1.15rem; }
+#plist .vrow .why { font-size: .95rem; }
+.scene { display: flex; flex-direction: column; gap: .5rem; }
+.scene h3 { margin: 0; font-size: 1rem; }
+.line { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; padding: .5rem .75rem; background: var(--bg); border-radius: .7rem; }
+.line .who { font-size: .8rem; color: var(--muted); }
+.line .ko { font-size: 1.05rem; }
+.line .tt { font-family: var(--font-thai); font-size: .88rem; color: var(--muted); display: block; }
+
+.quiz { display: flex; flex-direction: column; gap: 1rem; }
+.qtop { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.qs { font-size: 1.35rem; line-height: 1.5; }
+.qs .blank { display: inline-block; min-width: 4.5rem; border-bottom: 3px solid var(--mark); text-align: center; color: var(--mark); font-weight: 700; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.opt { border: 2px solid var(--line); background: var(--surface); border-radius: .8rem; padding: .6rem; font-family: var(--font-display); font-size: 1.6rem; min-height: 3.5rem; }
+.opt.good { border-color: var(--good); background: var(--good-soft); }
+.opt.bad { border-color: var(--bad); background: var(--bad-soft); }
+.fb { min-height: 3rem; margin: 0; font-weight: 700; }
+.fb.good { color: var(--good); } .fb.bad { color: var(--bad); }
+.fb small { display: block; font-weight: 400; color: var(--muted); }
+.result { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+.result .score { font-family: var(--font-display); font-size: 3.5rem; line-height: 1; }
+.warn { background: var(--bad-soft); border-radius: .6rem; padding: .6rem .8rem; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>-아/어 주세요</h1>
+      <p class="sub">การขอร้องให้ผู้อื่นทำบางสิ่งให้</p>
+    </div>
+    <div class="speed">
+      <span>음성 속도 <span class="th">/ ความเร็วเสียง</span></span>
+      <div class="seg" role="group" aria-label="음성 속도">
+        <button type="button" data-rate="0.8" aria-pressed="false">0.8×</button>
+        <button type="button" data-rate="0.9" aria-pressed="true">0.9×</button>
+        <button type="button" data-rate="1" aria-pressed="false">1.0×</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="warn" class="warn" hidden>이 기기에서는 음성 읽기를 쓸 수 없어요. 크롬이나 사파리로 열어 보세요.</div>
+
+  <div class="formula">
+    <div class="f">동사 + <span style="color:#ffd9a8">-아/어 주세요</span></div>
+    <div class="t">กริยา + -아/어 주세요 = ช่วย…ให้หน่อย / กรุณา…</div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="rule" aria-selected="true">뜻과 규칙<small>ความหมายและกฎ</small></button>
+    <button type="button" role="tab" data-tab="prac" aria-selected="false">동사 연습<small>ฝึกกริยา</small></button>
+    <button type="button" role="tab" data-tab="drill" aria-selected="false">교체 연습<small>ฝึกเปลี่ยนรูป</small></button>
+    <button type="button" role="tab" data-tab="talk" aria-selected="false">상황 대화<small>บทสนทนา</small></button>
+    <button type="button" role="tab" data-tab="quiz" aria-selected="false">퀴즈<small>แบบทดสอบ</small></button>
+  </div>
+
+  <!-- 뜻과 규칙 -->
+  <section id="v-rule" class="wrap" style="gap:1rem">
+    <div class="card">
+      <h2>이럴 때 써요 <span class="th muted" style="font-weight:400">ใช้เมื่อไหร่</span></h2>
+      <p>다른 사람에게 어떤 행동을 해 달라고 <b>부탁</b>할 때 써요. 앞에 ‘좀’을 넣으면 더 부드러워요.</p>
+      <p class="th muted">ใช้ขอให้ผู้อื่นทำบางอย่างให้ ถ้าใส่ ‘좀’ ข้างหน้า จะฟังนุ่มนวลขึ้น (เหมือน “หน่อย”)</p>
+      <div class="row" style="display:flex;align-items:center;gap:.6rem">
+        <button type="button" class="icon" data-say="문 좀 닫아 주세요." aria-label="듣기">▶</button>
+        <span style="font-size:1.15rem">문 좀 닫<span class="mk">아 주세요</span>.</span>
+        <span class="th muted">ช่วยปิดประตูหน่อย</span>
+      </div>
+    </div>
+
+    <div class="rules">
+      <div class="rule">
+        <div class="hd"><span class="tag">1</span>마지막 모음이 ㅏ, ㅗ → <span class="mk">-아 주세요</span></div>
+        <div class="th muted">สระท้ายของคำกริยาเป็น ㅏ หรือ ㅗ ใช้ -아 주세요</div>
+        <div class="ex"><span>앉다 → 앉<b>아</b> 주세요</span><span>닫다 → 닫<b>아</b> 주세요</span></div>
+        <div class="ex muted"><span>가다 → 가 주세요</span><span>사다 → 사 주세요</span><span>오다 → 와 주세요</span><span>보다 → 봐 주세요</span></div>
+      </div>
+      <div class="rule">
+        <div class="hd"><span class="tag">2</span>그 밖의 모음 → <span class="mk">-어 주세요</span></div>
+        <div class="th muted">สระอื่น ๆ ใช้ -어 주세요</div>
+        <div class="ex"><span>읽다 → 읽<b>어</b> 주세요</span><span>열다 → 열<b>어</b> 주세요</span></div>
+        <div class="ex muted"><span>기다리다 → 기다려 주세요</span><span>가르치다 → 가르쳐 주세요</span></div>
+      </div>
+      <div class="rule">
+        <div class="hd"><span class="tag">3</span>하다 → <span class="mk">해 주세요</span></div>
+        <div class="th muted">กริยาที่ลงท้ายด้วย 하다 เปลี่ยนเป็น 해 주세요</div>
+        <div class="ex"><span>말하다 → 말<b>해</b> 주세요</span><span>설명하다 → 설명<b>해</b> 주세요</span></div>
+      </div>
+      <div class="rule">
+        <div class="hd"><span class="tag">!</span>조심해요 <span class="th muted" style="font-weight:400">ระวัง</span></div>
+        <div class="ex"><span>쓰다 → <b>써</b> 주세요</span><span>듣다 → <b>들어</b> 주세요</span><span>돕다 → <b>도와</b> 주세요</span></div>
+        <div class="th muted">‘으’ หายไป (쓰다), ㄷ เปลี่ยนเป็น ㄹ (듣다), ㅂ เปลี่ยนเป็น 와 (돕다)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 동사 연습 -->
+  <section id="v-prac" class="wrap" style="gap:1rem" hidden>
+    <div class="bar">
+      <span class="muted">활용형을 먼저 말해 보고, 눌러서 확인해요. <span class="th">พูดก่อน แล้วแตะเพื่อดูคำตอบ</span></span>
+      <button type="button" class="btn" id="toggleAll">모두 가리기</button>
+    </div>
+    <div class="list" id="plist"></div>
+  </section>
+
+  <!-- 교체 연습 -->
+  <section id="v-drill" class="card" hidden>
+    <div class="drill" id="dbody"></div>
+  </section>
+
+  <!-- 상황 대화 -->
+  <section id="v-talk" class="wrap" style="gap:1rem" hidden>
+    <div id="scenes" class="wrap" style="gap:1rem"></div>
+  </section>
+
+  <!-- 퀴즈 -->
+  <section id="v-quiz" class="card" hidden>
+    <div class="quiz" id="qbody"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  /* 동사 자료: pre + form + post 로 예문을 만들어요 */
+  var G = [
+    { base: '앉다', th: 'นั่ง', form: '앉아', pre: '여기에 ', post: ' 주세요.', ts: 'กรุณานั่งตรงนี้ค่ะ', why: '앉 → 마지막 모음 ㅏ → -아', bad: ['앉어', '앉와', '안자'] },
+    { base: '오다', th: 'มา', form: '와', pre: '내일 일찍 ', post: ' 주세요.', ts: 'พรุ่งนี้ช่วยมาเร็วหน่อย', why: '오 + 아 → 와 (ㅗ는 -아, 줄여서 와)', bad: ['오어', '오우', '어와'] },
+    { base: '가다', th: 'ไป', form: '가', pre: '공항으로 ', post: ' 주세요.', ts: 'ช่วยไปที่สนามบินหน่อย', why: '가 + 아 → 가 (같은 모음은 하나로 줄어요)', bad: ['가어', '거', '가와'] },
+    { base: '보다', th: 'ดู', form: '봐', pre: '이것 좀 ', post: ' 주세요.', ts: 'ช่วยดูอันนี้หน่อย', why: '보 + 아 → 봐 (ㅗ + ㅏ → ㅘ)', bad: ['보어', '부어', '뵈'] },
+    { base: '사다', th: 'ซื้อ', form: '사', pre: '우유 좀 ', post: ' 주세요.', ts: 'ช่วยซื้อนมให้หน่อย', why: '사 + 아 → 사 (같은 모음은 하나로 줄어요)', bad: ['사어', '서', '사와'] },
+    { base: '열다', th: 'เปิด', form: '열어', pre: '창문을 ', post: ' 주세요.', ts: 'ช่วยเปิดหน้าต่างหน่อย', why: '열 → 마지막 모음 ㅕ → -어', bad: ['열아', '열여', '얼어'] },
+    { base: '닫다', th: 'ปิด', form: '닫아', pre: '문 좀 ', post: ' 주세요.', ts: 'ช่วยปิดประตูหน่อย', why: '닫 → 마지막 모음 ㅏ → -아', bad: ['닫어', '닫와', '달아'] },
+    { base: '읽다', th: 'อ่าน', form: '읽어', pre: '이 글을 ', post: ' 주세요.', ts: 'ช่วยอ่านข้อความนี้หน่อย', why: '읽 → 마지막 모음 ㅣ → -어', bad: ['읽아', '읽와', '일거'] },
+    { base: '쓰다', th: 'เขียน', form: '써', pre: '여기에 이름을 ', post: ' 주세요.', ts: 'ช่วยเขียนชื่อตรงนี้หน่อย', why: '쓰 + 어 → 써 (‘ㅡ’가 없어져요)', bad: ['쓰어', '쓰아', '쎄'] },
+    { base: '기다리다', th: 'รอ', form: '기다려', pre: '잠깐만 ', post: ' 주세요.', ts: 'รอสักครู่นะคะ', why: '리 + 어 → 려', bad: ['기다리아', '기다라', '기다리우'] },
+    { base: '말하다', th: 'พูด', form: '말해', pre: '천천히 ', post: ' 주세요.', ts: 'ช่วยพูดช้า ๆ หน่อย', why: '하다 → 해', bad: ['말하아', '말하어', '말햐'] },
+    { base: '돕다', th: 'ช่วย', form: '도와', pre: '저를 좀 ', post: ' 주세요.', ts: 'ช่วยฉันหน่อย', why: 'ㅂ 불규칙: 돕 → 도와', bad: ['돕아', '도아', '도우어'] },
+    { base: '듣다', th: 'ฟัง', form: '들어', pre: '제 말을 ', post: ' 주세요.', ts: 'ช่วยฟังที่ฉันพูดหน่อย', why: 'ㄷ 불규칙: 듣 → 들어', bad: ['듣어', '듣아', '드어'] },
+    { base: '가르치다', th: 'สอน', form: '가르쳐', pre: '한국어를 ', post: ' 주세요.', ts: 'ช่วยสอนภาษาเกาหลีหน่อย', why: '치 + 어 → 쳐', bad: ['가르치아', '가르차', '가르치와'] }
+  ];
+  var SCENES = [
+    { t: '식당에서 · ที่ร้านอาหาร', l: [
+      ['손님', '여기 물 좀 주세요.', 'ขอน้ำหน่อยค่ะ'],
+      ['직원', '네, 잠깐만 기다려 주세요.', 'ได้ค่ะ รอสักครู่นะคะ'],
+      ['손님', '메뉴판도 좀 갖다 주세요.', 'ช่วยเอาเมนูมาให้ด้วยค่ะ']] },
+    { t: '택시에서 · บนแท็กซี่', l: [
+      ['손님', '공항으로 가 주세요.', 'ช่วยไปที่สนามบินหน่อยค่ะ'],
+      ['기사', '네, 알겠습니다.', 'ครับ รับทราบ'],
+      ['손님', '조금만 천천히 가 주세요.', 'ช่วยขับช้าลงหน่อยค่ะ']] },
+    { t: '교실에서 · ในห้องเรียน', l: [
+      ['선생님', '책을 펴 주세요.', 'เปิดหนังสือด้วยนะ'],
+      ['학생', '선생님, 다시 말해 주세요.', 'คุณครูคะ ช่วยพูดอีกครั้งค่ะ'],
+      ['선생님', '네, 잘 들어 주세요.', 'ได้ ตั้งใจฟังนะ']] }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---- 음성 ---- */
+  var rate = 0.9, hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, voice = null;
+  if (!hasTTS) $('warn').hidden = false;
+  function pickVoice() {
+    if (!hasTTS) return;
+    var ko = speechSynthesis.getVoices().filter(function (v) { return /^ko/i.test(v.lang); });
+    var good = ko.filter(function (v) { return /google|natural|premium|enhanced|yuna|sora/i.test(v.name); });
+    voice = good[0] || ko[0] || null;
+  }
+  if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(t) {
+    if (!hasTTS) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ko-KR'; u.rate = rate;
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-say]');
+    if (b) speak(b.getAttribute('data-say'));
+  });
+  document.querySelectorAll('[data-rate]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      rate = parseFloat(b.dataset.rate);
+      document.querySelectorAll('[data-rate]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  /* ---- 탭 ---- */
+  var views = { rule: 'v-rule', prac: 'v-prac', drill: 'v-drill', talk: 'v-talk', quiz: 'v-quiz' };
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      Object.keys(views).forEach(function (n) { $(views[n]).hidden = n !== k; });
+      if (hasTTS) speechSynthesis.cancel();
+      if (k === 'quiz') startQuiz();
+      if (k === 'drill') startDrill();
+    });
+  });
+
+  /* ---- 동사 연습 ---- */
+  var plist = $('plist'), hiddenAll = false;
+  G.forEach(function (g, i) {
+    var sent = g.pre + g.form + g.post;
+    var row = document.createElement('div');
+    row.className = 'vrow';
+    row.innerHTML =
+      '<div class="base">' + g.base + ' <small>' + g.th + '</small></div>' +
+      '<button type="button" class="icon" data-say="' + sent + '" aria-label="예문 듣기">▶</button>' +
+      '<div class="ans-wrap" style="grid-column:1/-1"><button type="button" class="reveal hide" data-i="' + i + '">' + g.form + ' 주세요</button></div>' +
+      '<div class="why" hidden>' + g.why + '</div>' +
+      '<div class="sent"><span>' + g.pre + '<span class="mk">' + g.form + '</span>' + g.post + '</span><span class="th muted">' + g.ts + '</span></div>';
+    plist.appendChild(row);
+  });
+  function setRow(btn, show) {
+    btn.classList.toggle('hide', !show);
+    btn.parentNode.parentNode.querySelector('.why').hidden = !show;
+  }
+  plist.addEventListener('click', function (e) {
+    var b = e.target.closest('.reveal');
+    if (!b) return;
+    setRow(b, b.classList.contains('hide'));
+  });
+  $('toggleAll').addEventListener('click', function () {
+    var show = hiddenAll; hiddenAll = !hiddenAll;
+    plist.querySelectorAll('.reveal').forEach(function (b) { setRow(b, show); });
+    $('toggleAll').textContent = hiddenAll ? '모두 보기' : '모두 가리기';
+  });
+  plist.querySelectorAll('.reveal').forEach(function (b) { setRow(b, false); });
+  hiddenAll = true; $('toggleAll').textContent = '모두 보기';
+
+  /* ---- 교체 연습: 닫다 → 닫아 주세요 ---- */
+  var dq = [], di = 0, dright = 0, dDone = false;
+  function startDrill() { dq = shuffle(G.slice()); di = 0; dright = 0; renderDrill(); }
+  function renderDrill() {
+    var body = $('dbody'); dDone = false;
+    if (di >= dq.length) {
+      body.innerHTML = '<div class="result"><div class="score">' + dright + ' / ' + dq.length + '</div>' +
+        '<p style="margin:0">끝까지 했어요! ทำครบแล้ว</p>' +
+        '<button type="button" class="btn solid" id="dagain">다시 섞어서 하기 · เริ่มใหม่</button></div>';
+      $('dagain').addEventListener('click', startDrill);
+      return;
+    }
+    var g = dq[di];
+    body.innerHTML =
+      '<div class="dtop"><span>' + (di + 1) + ' / ' + dq.length + '</span><span>맞힌 수 ' + dright + '</span></div>' +
+      '<div class="muted">동사를 바꿔 말해 보세요. <span class="th">เปลี่ยนกริยาให้เป็นรูป -아/어 주세요</span></div>' +
+      '<div class="dq"><span class="dbase">' + g.base + '</span><span class="arrow">→</span>' +
+      '<span class="dans"><input id="dinp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="활용형 입력"><span class="suffix">주세요</span></span></div>' +
+      '<div class="th muted">' + g.th + '</div>' +
+      '<div class="dbtns"><button type="button" class="btn solid" id="dchk">확인</button>' +
+      '<button type="button" class="btn" id="dshow">정답 보기</button>' +
+      '<button type="button" class="btn" id="dnext">다음 →</button></div>' +
+      '<p class="dfb" id="dfb" aria-live="polite"></p>';
+    $('dchk').addEventListener('click', function () { dCheck(g); });
+    $('dshow').addEventListener('click', function () { dReveal(g, false); });
+    $('dnext').addEventListener('click', function () { di++; renderDrill(); });
+    $('dinp').addEventListener('keydown', function (e) { if (e.key === 'Enter') dCheck(g); });
+  }
+  function dCheck(g) {
+    if (dDone) return;
+    var v = $('dinp').value.replace(/\s+/g, '').replace(/주세요\.?$/, '');
+    if (!v) { $('dfb').className = 'dfb'; $('dfb').textContent = '답을 입력하거나 ‘정답 보기’를 눌러 주세요.'; return; }
+    if (v === g.form) { dright++; dReveal(g, true); }
+    else { var f = $('dfb'); f.className = 'dfb bad'; f.innerHTML = '다시 해 보세요. ลองอีกครั้ง'; }
+  }
+  function dReveal(g, ok) {
+    if (dDone && ok === false) return;
+    dDone = true;
+    var f = $('dfb');
+    f.className = 'dfb ' + (ok ? 'good' : '');
+    f.innerHTML = (ok ? '정답이에요! ถูกต้อง · ' : '정답: ') + g.base + ' → ' + g.form + ' 주세요<small>' + g.why + '</small>';
+    $('dinp').value = g.form;
+    speak(g.form + ' 주세요');
+  }
+
+  /* ---- 상황 대화 ---- */
+  var sc = $('scenes');
+  SCENES.forEach(function (s) {
+    var d = document.createElement('div');
+    d.className = 'card scene';
+    d.innerHTML = '<h3>' + s.t + '</h3>' + s.l.map(function (x) {
+      return '<div class="line"><span class="who">' + x[0] + '</span><span class="ko">' + x[1] + '<span class="tt">' + x[2] + '</span></span>' +
+        '<button type="button" class="icon" data-say="' + x[1] + '" aria-label="듣기">▶</button></div>';
+    }).join('');
+    sc.appendChild(d);
+  });
+
+  /* ---- 한 장씩 넘기기 ---- */
+  function makePager(stage, pages) {
+    var i = 0;
+    var nav = document.createElement('div');
+    nav.className = 'pager';
+    var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'btn'; prev.textContent = '← 이전';
+    var next = document.createElement('button'); next.type = 'button'; next.className = 'btn solid'; next.textContent = '다음 →';
+    var mid = document.createElement('div'); mid.className = 'mid';
+    var dots = document.createElement('div'); dots.className = 'dots';
+    var cnt = document.createElement('div'); cnt.className = 'cnt';
+    var dotEls = [];
+    if (pages.length <= 8) {
+      pages.forEach(function (p, k) {
+        var d = document.createElement('button'); d.type = 'button'; d.className = 'dot';
+        d.setAttribute('aria-label', (k + 1) + '번째');
+        d.addEventListener('click', function () { go(k); });
+        dots.appendChild(d); dotEls.push(d);
+      });
+      mid.appendChild(dots);
+    }
+    mid.appendChild(cnt);
+    nav.appendChild(prev); nav.appendChild(mid); nav.appendChild(next);
+    stage.parentNode.insertBefore(nav, stage.nextSibling);
+    function go(n) {
+      i = Math.max(0, Math.min(pages.length - 1, n));
+      pages.forEach(function (p, k) { p.hidden = k !== i; });
+      dotEls.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+      cnt.textContent = (i + 1) + ' / ' + pages.length;
+      prev.disabled = i === 0; next.disabled = i === pages.length - 1;
+    }
+    prev.addEventListener('click', function () { go(i - 1); });
+    next.addEventListener('click', function () { go(i + 1); });
+    var x0 = null;
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 60) go(dx < 0 ? i + 1 : i - 1);
+    }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (!stage.offsetParent) return;
+      var t = e.target && e.target.tagName;
+      if (t === 'INPUT' || t === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') go(i + 1);
+      if (e.key === 'ArrowLeft') go(i - 1);
+    });
+    go(0);
+  }
+  (function () {
+    var rs = $('v-rule');
+    var st = document.createElement('div');
+    st.className = 'wrap'; st.style.gap = '1rem';
+    var pgs = [rs.querySelector('.card')].concat([].slice.call(rs.querySelectorAll('.rule')));
+    pgs.forEach(function (p) { st.appendChild(p); });
+    var old = rs.querySelector('.rules'); if (old) old.remove();
+    rs.appendChild(st);
+    makePager(st, pgs);
+    $('toggleAll').hidden = true;
+    makePager(plist, [].slice.call(plist.children));
+    makePager($('scenes'), [].slice.call($('scenes').children));
+  })();
+
+  /* ---- 퀴즈 ---- */
+  var N = 10, qs = [], qi = 0, score = 0, miss = [], locked = false;
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function startQuiz() {
+    qs = shuffle(G.slice()).slice(0, N); qi = 0; score = 0; miss = []; renderQ();
+  }
+  function renderQ() {
+    var body = $('qbody'); locked = false;
+    if (qi >= qs.length) return renderResult();
+    var g = qs[qi];
+    var opts = shuffle(g.bad.concat([g.form]));
+    body.innerHTML =
+      '<div class="qtop"><span>' + (qi + 1) + ' / ' + qs.length + '</span><span>점수 ' + score + '</span></div>' +
+      '<div class="qs">' + g.pre + '<span class="blank" id="blank">&nbsp;</span>' + g.post + '</div>' +
+      '<div class="muted">(' + g.base + ') <span class="th">' + g.th + '</span></div>' +
+      '<div class="opts">' + opts.map(function (o) { return '<button type="button" class="opt" data-o="' + o + '">' + o + '</button>'; }).join('') + '</div>' +
+      '<p class="fb" id="fb" aria-live="polite"></p>';
+    body.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () { pick(b, g); });
+    });
+  }
+  function pick(b, g) {
+    if (locked) return; locked = true;
+    var ok = b.dataset.o === g.form, fb = $('fb');
+    $('qbody').querySelectorAll('.opt').forEach(function (x) { if (x.dataset.o === g.form) x.classList.add('good'); });
+    $('blank').textContent = g.form;
+    if (ok) { score++; fb.className = 'fb good'; fb.innerHTML = '정답이에요! ถูกต้อง<small>' + g.why + '</small>'; }
+    else { b.classList.add('bad'); miss.push(g); fb.className = 'fb bad'; fb.innerHTML = '정답은 ' + g.form + ' 이에요. คำตอบคือ ' + g.form + '<small>' + g.why + '</small>'; }
+    speak(g.pre + g.form + g.post);
+    setTimeout(function () { qi++; renderQ(); }, ok ? 1800 : 3200);
+  }
+  function renderResult() {
+    var body = $('qbody');
+    body.innerHTML = '<div class="result"><div class="score">' + score + ' / ' + qs.length + '</div>' +
+      '<p style="margin:0">' + (score === qs.length ? '모두 맞혔어요! เก่งมาก' : '수고했어요! พยายามได้ดี') + '</p>' +
+      (miss.length ? '<p class="muted" style="margin:0">다시 볼 동사 · กริยาที่ควรทบทวน</p><p style="margin:0;font-size:1.1rem">' +
+        miss.map(function (m) { return m.base + ' → ' + m.form + ' 주세요'; }).join('<br>') + '</p>' : '') +
+      '<button type="button" class="btn solid" id="again">다시 하기 · เล่นอีกครั้ง</button></div>';
+    $('again').addEventListener('click', startQuiz);
+  }
+})();
+</script>
+
+</body>
+</html>
